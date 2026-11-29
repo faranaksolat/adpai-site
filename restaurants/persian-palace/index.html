@@ -35,8 +35,7 @@
 .picks label { display: inline-flex; gap: .38rem; align-items: center; border: 1px solid #bad0c2; border-radius: .5rem; padding: .35rem .5rem; min-height: 44px; background: #fffef9; cursor: pointer; }
 .picks input { accent-color: #075254; }
 .guest .message { background: #fffef9; color: #153835; border: 1px solid #bad0c2; border-radius: .55rem; padding: .75rem; margin: .25rem 0; }
-.unverified { margin-top: .7rem; }
-.unverified summary { cursor: pointer; font-weight: 650; min-height: 44px; align-content: center; }
+.restaurant .results-note { margin-top: .45rem; font-size: .88rem; }
 @media(max-width: 560px) { .menu-list, .controls { grid-template-columns: minmax(0, 1fr); } }
 </style>
 </head>
@@ -73,11 +72,8 @@
       <label><span data-text="category">메뉴 분류</span><select id="category"></select></label>
     </div>
     <output id="count" class="muted" aria-live="polite"></output>
+    <p id="results-note" class="menu-warning results-note" data-text="unverified" hidden>표시된 메뉴의 재료는 확인되지 않았으며 결과에 오류가 있을 수 있습니다. 확실하지 않으면 주문 전 직원에게 확인해 주세요.</p>
     <ul class="menu-list" id="menu"></ul>
-    <details class="unverified" id="unverified" hidden>
-      <summary id="unverified-label"></summary>
-      <ul class="menu-list" id="unverified-menu"></ul>
-    </details>
     <noscript><p>전체 메뉴는 위의 원본 메뉴에서 확인해 주세요. Use the original menu link to browse all dishes.</p></noscript>
   </section>
 </main>
@@ -96,6 +92,8 @@
     search: ['메뉴 검색', 'Search dishes'],
     category: ['메뉴 분류', 'Menu category'],
     all: ['전체', 'All categories'],
+    empty: ['조건에 맞는 메뉴를 찾지 못했습니다.', 'No dishes found for your search and filters.'],
+    unverified: ['표시된 메뉴의 재료는 확인되지 않았으며 결과에 오류가 있을 수 있습니다. 확실하지 않으면 주문 전 직원에게 확인해 주세요.', 'Ingredients are unverified and results may contain errors. If unsure, please check with staff before ordering.'],
   };
   const { sections, ingredients, menu } = JSON.parse(document.querySelector('#menu-data').textContent);
   const picks = { ...ingredients, pork: ['돼지고기·돈육', 'Pork'] };
@@ -139,37 +137,23 @@
       (!category || dish.section === category)
       && (!query || dish.name.some(name => name.toLowerCase().includes(query)))
     );
-    const filtering = selected.size > 0 || Boolean($('#other').value.trim());
-    const unverified = $('#unverified');
-    if (!filtering) {
-      $('#count').textContent = lang ? `${matches.length} ${matches.length === 1 ? 'dish' : 'dishes'}` : `메뉴 ${matches.length}개`;
-      unverified.hidden = true;
-      renderDishes($('#menu'), matches);
-      return;
-    }
-
     const restrictions = [...selected];
-    const toCheck = matches.filter(dish => !restrictions.some(key =>
+    const results = matches.filter(dish => !restrictions.some(key =>
       menuClues[key]?.test(dish.name[1])
       || (key === 'wheat' && (dish.section === 'lunch' || dish.section === 'kebab'))
     ));
-    const hiddenCount = matches.length - toCheck.length;
+    const hiddenCount = matches.length - results.length;
     const hiddenNote = hiddenCount ? (lang
       ? ` ${hiddenCount} possible ${hiddenCount === 1 ? 'match was' : 'matches were'} hidden based on the menu.`
       : ` 메뉴에서 해당 재료가 의심되는 ${hiddenCount}개를 숨겼습니다.`) : '';
-    $('#count').textContent = (lang
-      ? 'No dishes have been verified for these restrictions. Ask staff before ordering.'
-      : '선택한 제한 사항이 확인된 메뉴가 없습니다. 주문 전 직원에게 확인해 주세요.') + hiddenNote;
-    $('#unverified-label').textContent = lang
-      ? `View dishes to check with staff (${toCheck.length})`
-      : `직원 확인이 필요한 메뉴 보기 (${toCheck.length}개)`;
-    renderDishes($('#menu'), []);
-    renderDishes($('#unverified-menu'), toCheck);
-    unverified.hidden = !toCheck.length;
+    const count = lang ? `${results.length} ${results.length === 1 ? 'dish' : 'dishes'}` : `메뉴 ${results.length}개`;
+    $('#count').textContent = (results.length ? count : t('empty')) + hiddenNote;
+    const filtering = selected.size > 0 || Boolean($('#other').value.trim());
+    $('#results-note').hidden = !filtering || !results.length;
+    renderDishes($('#menu'), results);
   }
 
   function showRestrictionResults() {
-    $('#unverified').open = false;
     showMessage();
     showMenu();
   }
