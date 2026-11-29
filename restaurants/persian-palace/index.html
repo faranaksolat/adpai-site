@@ -29,7 +29,7 @@
 .contact { display: flex; flex-wrap: wrap; gap: .8rem; }
 .contact a { color: #075254; font-weight: 700; text-underline-offset: .22em; }
 .guest { background: #edf6ef; border: 1px solid #d4e7d7; border-radius: .7rem; margin: 1rem 0; padding: .8rem 1rem; }
-.guest summary { min-height: 44px; align-content: center; cursor: pointer; font-weight: 700; }
+.guest h2 { margin-bottom: .3rem; }
 .guest-form { padding: .5rem 0; }
 .picks { display: flex; flex-wrap: wrap; gap: .35rem; }
 .picks label { display: inline-flex; gap: .38rem; align-items: center; border: 1px solid #bad0c2; border-radius: .5rem; padding: .35rem .5rem; min-height: 44px; background: #fffef9; cursor: pointer; }
@@ -56,14 +56,15 @@
 
   <p class="menu-warning" data-text="warning">메뉴와 가격은 참고용입니다. 알레르기와 식단 제한은 주문 전에 재료, 육수, 소스, 조리 중 교차접촉 가능성을 직원에게 확인해 주세요.</p>
 
-  <details class="guest">
-    <summary data-text="request">피해야 할 재료 선택</summary>
+  <section class="guest" aria-labelledby="ingredients-title">
+    <h2 id="ingredients-title" data-text="request">피해야 할 식재료 선택</h2>
+    <p class="muted" data-text="selection-help">해당하는 재료를 모두 선택하세요. 아래 메뉴가 바로 업데이트됩니다.</p>
     <div class="guest-form">
-      <div id="picks" class="picks"></div>
+      <div id="picks" class="picks" role="group" aria-labelledby="ingredients-title"></div>
       <label class="other"><span data-text="other">기타 피해야 하는 재료</span><input id="other" type="text" maxlength="80" autocomplete="off"></label>
       <p class="message" id="staff-message" lang="ko" aria-live="polite" hidden></p>
     </div>
-  </details>
+  </section>
 
   <section aria-labelledby="menu-title">
     <h2 id="menu-title" data-text="menu">메뉴</h2>
@@ -86,7 +87,8 @@
     map: ['네이버 지도에서 보기', 'Open in Naver Map'],
     source: ['식당 원본 메뉴', 'Original restaurant menu'],
     warning: ['메뉴와 가격은 참고용입니다. 알레르기와 식단 제한은 주문 전에 재료, 육수, 소스, 조리 중 교차접촉 가능성을 직원에게 확인해 주세요.', 'Menu items and prices are for reference. For allergies or dietary restrictions, ask staff to check ingredients, broth, sauces and possible cross-contact before ordering.'],
-    request: ['피해야 할 재료 선택', 'Choose ingredients to avoid'],
+    request: ['피해야 할 식재료 선택', 'Choose ingredients to avoid'],
+    'selection-help': ['해당하는 재료를 모두 선택하세요. 아래 메뉴가 바로 업데이트됩니다.', 'Select any that apply. The menu below updates as you choose.'],
     other: ['기타 피해야 하는 재료', 'Other ingredients to avoid'],
     menu: ['메뉴', 'Menu'],
     search: ['메뉴 검색', 'Search dishes'],
