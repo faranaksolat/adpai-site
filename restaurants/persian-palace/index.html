@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#073f41">
+<meta name="description" content="페르시안궁전 메뉴와 주문 전 재료 확인 안내.">
+<title>페르시안궁전 · ADPAI</title>
+<link rel="canonical" href="https://adpai.kr/restaurants/persian-palace/">
+<link rel="icon" href="../../adpai-icon.png">
+<link rel="stylesheet" href="../../style.css">
+<style>
+[hidden] { display: none !important; }
+.restaurant { max-width: 58rem; padding-block: clamp(1.8rem, 5vw, 4rem); }
+.restaurant h1 { margin: 0 0 .35rem; font-size: clamp(2.4rem, 7vw, 4rem); letter-spacing: -.05em; }
+.restaurant h2 { margin: 0 0 .7rem; font-size: 1.35rem; }
+.restaurant p { margin: 0; }
+.restaurant .intro { margin-bottom: 1rem; color: #435650; }
+.language { background: transparent; color: inherit; border: 1px solid #ffffff6b; font: inherit; font-weight: 700; border-radius: .55rem; padding: .45rem .75rem; min-height: 44px; cursor: pointer; }
+.menu-warning { padding: .85rem 1rem; border: 1px solid #e2d2a3; background: #fff3d6; color: #453415; border-radius: .7rem; margin: 1rem 0; }
+.controls, .guest-form { display: grid; gap: .75rem; }
+.controls { grid-template-columns: minmax(0, 2fr) minmax(10rem, 1fr); margin-block: 1rem; }
+.controls label, .other { display: grid; gap: .3rem; font-weight: 650; }
+.restaurant :is(input[type="search"], input[type="text"], select) { background: white; color: #153835; border: 1px solid #a9beb4; font: inherit; border-radius: .55rem; width: 100%; min-height: 44px; padding: .5rem .65rem; }
+.menu-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .6rem; padding: 0; list-style: none; }
+.menu-list li { display: grid; gap: .3rem; background: #fffef9; color: #153835; border: 1px solid #d9e0d5; padding: .72rem .85rem; border-radius: .65rem; }
+.menu-list h3 { margin: 0; font-size: 1rem; }
+.menu-list span, .muted { font-size: .88rem; color: #405951; }
+.contact { display: flex; flex-wrap: wrap; gap: .8rem; }
+.contact a { color: #075254; font-weight: 700; text-underline-offset: .22em; }
+.guest { background: #edf6ef; border: 1px solid #d4e7d7; border-radius: .7rem; margin: 1rem 0; padding: .8rem 1rem; }
+.guest summary { min-height: 44px; align-content: center; cursor: pointer; font-weight: 700; }
+.guest-form { padding: .5rem 0; }
+.picks { display: flex; flex-wrap: wrap; gap: .35rem; }
+.picks label { display: inline-flex; gap: .38rem; align-items: center; border: 1px solid #bad0c2; border-radius: .5rem; padding: .35rem .5rem; min-height: 44px; background: #fffef9; cursor: pointer; }
+.picks input { accent-color: #075254; }
+.guest .message { background: #fffef9; color: #153835; border: 1px solid #bad0c2; border-radius: .55rem; padding: .75rem; margin: .25rem 0; }
+@media(max-width: 560px) { .menu-list, .controls { grid-template-columns: minmax(0, 1fr); } }
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-inner wrap">
+    <a class="brand" href="../../" aria-label="ADPAI"><img src="../../adpai-mark.png" width="28" height="28" alt="">ADPAI</a>
+    <button class="language" id="lang" type="button" aria-label="영어로 보기">EN</button>
+  </div>
+</header>
+<main class="wrap restaurant">
+  <h1 data-text="title">페르시안궁전</h1>
+  <p class="intro" data-text="address">서울 종로구 성균관로6길 9</p>
+  <div class="contact">
+    <a href="https://map.naver.com/p/search/%ED%8E%98%EB%A5%B4%EC%8B%9C%EC%95%88%EA%B6%81%EC%A0%84" data-text="map">네이버 지도에서 보기</a>
+    <a href="http://persianpalace.com/bbs/content.php?co_id=menu1" data-text="source">식당 원본 메뉴</a>
+  </div>
+
+  <p class="menu-warning" data-text="warning">메뉴와 가격은 참고용입니다. 알레르기와 식단 제한은 주문 전에 재료, 육수, 소스, 조리 중 교차접촉 가능성을 직원에게 확인해 주세요.</p>
+
+  <details class="guest">
+    <summary data-text="request">알레르기·식단 제한을 직원에게 보여 주기</summary>
+    <div class="guest-form">
+      <div id="picks" class="picks"></div>
+      <label class="other"><span data-text="other">기타 피해야 하는 재료</span><input id="other" type="text" maxlength="80" autocomplete="off"></label>
+      <p class="message" id="staff-message" lang="ko" aria-live="polite" hidden></p>
+    </div>
+  </details>
+
+  <section aria-labelledby="menu-title">
+    <h2 id="menu-title" data-text="menu">메뉴</h2>
+    <div class="controls">
+      <label><span data-text="search">메뉴 검색</span><input type="search" id="search" autocomplete="off"></label>
+      <label><span data-text="category">메뉴 분류</span><select id="category"></select></label>
+    </div>
+    <output id="count" class="muted" aria-live="polite"></output>
+    <ul class="menu-list" id="menu"></ul>
+    <noscript><p>전체 메뉴는 위의 원본 메뉴에서 확인해 주세요. Use the original menu link to browse all dishes.</p></noscript>
+  </section>
+</main>
+<script id="menu-data" type="application/json">{"sections":{"lunch":["점심 특선","Lunch specials"],"sets":["세트","Sharing sets"],"curry":["커리","Curries"],"kebab":["케밥","Kebabs"],"persian":["페르시아 요리","Persian dishes"],"vegan":["비건 메뉴","Vegan menu"],"sides":["곁들임 · 난","Sides & nan"],"drinks":["음료 · 디저트","Drinks & desserts"],"alcohol":["주류","Alcoholic drinks"]},"ingredients":{"milk":["우유 · 유제품","Milk & dairy"],"wheat":["밀","Wheat"],"egg":["달걀","Egg"],"sesame":["참깨","Sesame"],"peanut":["땅콩","Peanut"],"walnut":["호두","Walnut"],"nuts":["기타 견과류","Other tree nuts"],"soy":["대두","Soy"],"fish":["생선","Fish"],"shellfish":["갑각류 · 조개류","Shellfish"],"lentil":["렌틸콩","Lentil"],"chickpea":["병아리콩","Chickpea"]},"menu":[{"section":"lunch","name":["런치 A","Lunch Set A"],"price":12000},{"section":"lunch","name":["런치 B","Lunch Set B"],"price":12500},{"section":"lunch","name":["런치 C","Lunch Set C"],"price":12500},{"section":"lunch","name":["런치 D","Lunch Set D"],"price":15000},{"section":"sets","name":["통닭카레정식 (2인)","Whole Chicken Curry Set for 2"],"price":35000},{"section":"sets","name":["사랑의 세트 (2인)","Love Set for 2"],"price":43000},{"section":"sets","name":["카레 세트 (4인)","Curry Set for 4"],"price":98000},{"section":"sets","name":["카레와 케밥 세트 (4인)","Curry & Kebab Set for 4"],"price":109000},{"section":"curry","name":["양고기 카레 + 라이스","Lamb Curry + Rice"],"price":15000},{"section":"curry","name":["치킨마크니 + 라이스","Butter Chicken + Rice"],"price":15000},{"section":"curry","name":["팔락 파니르 + 라이스","Palak Paneer + Rice"],"price":15000},{"section":"curry","name":["달 아데스 카레 + 라이스","Dal Adas Curry + Rice"],"price":14000},{"section":"curry","name":["자프란 탄두리 치킨 티카 세트","Saffron Tandoori Chicken Tikka Set"],"price":23000},{"section":"curry","name":["페르시안 치킨까스 + 라이스","Persian Chicken Cutlet Curry + Rice"],"price":14500},{"section":"curry","name":["어린이 치킨까스 + 라이스","Kids Chicken Cutlet Curry + Rice"],"price":11500},{"section":"curry","name":["데히치킨 카레 + 라이스","Dehichicken Curry + Rice"],"price":14000},{"section":"curry","name":["닭 반마리 + 라이스","Half Chicken Curry + Rice"],"price":16000},{"section":"curry","name":["야채 카레 + 라이스","Vegetable Curry + Rice"],"price":10000},{"section":"curry","name":["매운 카레 치킨","Hot Curry on Chicken"],"price":26000},{"section":"curry","name":["수제 페르시안 소세지 + 카레","Handmade Persian Sausage + Curry"],"price":19000},{"section":"curry","name":["매운 카레 + 감자튀김","Hot Curry + Fried Potato"],"price":14500},{"section":"curry","name":["수제 페르시안 까스 + 카레","Handmade Persian Cutlet + Curry"],"price":19000},{"section":"kebab","name":["쿠비데 케밥 (양고기)","Kobideh Kebab (Mashavi)"],"price":24000},{"section":"kebab","name":["베지리 케밥","Vaziri Kebab"],"price":25500},{"section":"kebab","name":["바크티아리 케밥","Bakhtiari Kebab (Ausal)"],"price":25500},{"section":"kebab","name":["양고기 티카 케밥","Lamb Tikka Kebab"],"price":25500},{"section":"kebab","name":["닭고기 티카 케밥","Chicken Tikka Kebab (Shish Tawa)"],"price":23000},{"section":"kebab","name":["믹스 케밥 (2인)","Mix Kebab (Moshakal) for 2"],"price":72000},{"section":"persian","name":["게이메 (살로나)","Qeimeh (Salona)"],"price":21000},{"section":"persian","name":["페르시안 수프","Persian Soup"],"price":10000},{"section":"persian","name":["야채 베리야니","Vegetable Biryani"],"price":15000},{"section":"persian","name":["닭고기 베리야니","Chicken Biryani (Majiboss)"],"price":18000},{"section":"persian","name":["양고기 베리야니","Lamb Biryani (Majiboss)"],"price":18000},{"section":"persian","name":["치킨마크니 커리","Butter Chicken Curry"],"price":15000},{"section":"persian","name":["자프란밥","Saffron Rice"],"price":8000},{"section":"persian","name":["제레쉬크 폴로","Zereshk Polo"],"price":10000},{"section":"persian","name":["두그 (라반)","Dogh (Laban)"],"price":6000},{"section":"persian","name":["플레인 마스트 (자바디)","Plain Mast (Zabadi)"],"price":5000},{"section":"persian","name":["마스트 키야르","Mast Khiyar (Rub Khiyar)"],"price":6000},{"section":"vegan","name":["야채카레 + 라이스","Vegan Vegetable Curry + Rice"],"price":10000},{"section":"vegan","name":["달 아데스 + 라이스","Vegan Dal Adas Curry + Rice"],"price":14000},{"section":"vegan","name":["야채 달 베리야니","Veg Dal Biryani"],"price":15000},{"section":"vegan","name":["후무스 (비건 메뉴)","Hummus (vegan menu)"],"price":8500},{"section":"vegan","name":["시금치 카레 + 밥","Vegan Palak + Rice"],"price":14500},{"section":"vegan","name":["마크니 + 밥","Vegan Tomato Curry + Rice"],"price":15000},{"section":"vegan","name":["비건 까스","Vegan Cutlet"],"price":14000},{"section":"vegan","name":["감자튀김 + 카레","Vegan Fried Potato + Curry"],"price":14500},{"section":"vegan","name":["그린 샐러드 (비건 메뉴)","Green Salad (vegan menu)"],"price":8000},{"section":"vegan","name":["파파담 (비건 메뉴)","Papadam (vegan menu)"],"price":1500},{"section":"vegan","name":["콘제드 난 (비건 메뉴)","Konjed Nan (vegan menu)"],"price":2500},{"section":"sides","name":["후무스","Hummus"],"price":8500},{"section":"sides","name":["그린 샐러드","Green Salad"],"price":7000},{"section":"sides","name":["라이스케이크","Rice Cake"],"price":10000},{"section":"sides","name":["페르시안 밥","Persian Rice (Basmati)"],"price":4000},{"section":"sides","name":["공기밥","Rice"],"price":1000},{"section":"sides","name":["카레 소 추가","Small Dish of Curry"],"price":4000},{"section":"sides","name":["감자튀김","Fried Potato"],"price":14500},{"section":"sides","name":["탄두리 난","Tandoori Nan"],"price":2000},{"section":"sides","name":["갈릭 난","Garlic Nan"],"price":2500},{"section":"sides","name":["버터 난","Butter Nan"],"price":2500},{"section":"sides","name":["치즈 난","Cheese Nan"],"price":4000},{"section":"sides","name":["페르시안 콘제드 난","Persian Konjed Nan"],"price":2500},{"section":"sides","name":["꿀 난","Honey Nan"],"price":3500},{"section":"sides","name":["파파담","Papadam"],"price":1500},{"section":"drinks","name":["마스트 (라씨)","Mast (Lassi)"],"price":3500},{"section":"drinks","name":["자프란 아이스크림","Saffron Ice Cream"],"price":4000},{"section":"drinks","name":["페르시안 스위트","Persian Sweet"],"price":4000},{"section":"drinks","name":["자프란 아이스티","Saffron Iced Tea"],"price":6000},{"section":"drinks","name":["콜라 · 사이다 · 다이어트 콜라","Coke · Sprite · Diet Coke"],"price":2500},{"section":"drinks","name":["무알콜 맥주 (샤에이르)","Non-alcoholic Beer (Shaeir)"],"price":3500},{"section":"drinks","name":["생수","Mineral Water"],"price":2000},{"section":"drinks","name":["탄산수","Sparkling Water"],"price":3000},{"section":"drinks","name":["바하루차","Bahar Tea"],"price":6000},{"section":"drinks","name":["마살라 차이 (밀크티)","Masala Chai (Milk Tea)"],"price":5000},{"section":"drinks","name":["자프란 차이","Saffron Chai"],"price":6000},{"section":"drinks","name":["이란차","Persian Tea"],"price":5000},{"section":"drinks","name":["아메리카노","Americano"],"price":3500},{"section":"drinks","name":["카페라떼","Caffè Latte"],"price":4000},{"section":"drinks","name":["카푸치노","Cappuccino"],"price":4000},{"section":"drinks","name":["에스프레소","Espresso"],"price":3000},{"section":"drinks","name":["아라비아 커피","Arabic Coffee (Ghawa)"],"price":6000},{"section":"drinks","name":["터키 커피","Turkish Coffee"],"price":6000},{"section":"alcohol","name":["생맥주 470cc","Draft Beer 470cc"],"price":4000},{"section":"alcohol","name":["병맥주 500cc","Bottled Beer 500cc"],"price":6000},{"section":"alcohol","name":["소주 1병","Soju (bottle)"],"price":5000},{"section":"alcohol","name":["전통술 레몬","Traditional Drink — Lemon"],"price":3000},{"section":"alcohol","name":["전통술 무화과","Traditional Drink — Fig"],"price":3000},{"section":"alcohol","name":["전통술 호두","Traditional Drink — Walnut"],"price":3000},{"section":"alcohol","name":["하우스 와인 1잔","House Wine (glass)"],"price":7000},{"section":"alcohol","name":["포사다","Posada"],"price":29000},{"section":"alcohol","name":["비야프레스노","Villafresno"],"price":29000},{"section":"alcohol","name":["발렌신 / 바일레 브라보","Valencin / Baile Bravo"],"price":29000},{"section":"alcohol","name":["보르도","Bordeaux"],"price":34000},{"section":"alcohol","name":["샤토 말바","Château Malbat"],"price":45000},{"section":"alcohol","name":["에스탐파","Estampa"],"price":46000},{"section":"alcohol","name":["로맹 바케라스","Romain Vacqueyras"],"price":46000},{"section":"alcohol","name":["블리스데일 쉬라즈","Bleasdale Shiraz"],"price":46000},{"section":"alcohol","name":["마스터피스 쉬라즈","Master Piece Shiraz"],"price":46000},{"section":"alcohol","name":["샤토 칼롱","Château Calon"],"price":46000},{"section":"alcohol","name":["샤토 다가삭","Château d'Agassac"],"price":46000}]}</script>
+<script>
+(() => {
+  const words = {
+    title: ['페르시안궁전', 'Persian Palace'],
+    address: ['서울 종로구 성균관로6길 9', '9 Seonggyungwan-ro 6-gil, Jongno-gu, Seoul'],
+    map: ['네이버 지도에서 보기', 'Open in Naver Map'],
+    source: ['식당 원본 메뉴', 'Original restaurant menu'],
+    warning: ['메뉴와 가격은 참고용입니다. 알레르기와 식단 제한은 주문 전에 재료, 육수, 소스, 조리 중 교차접촉 가능성을 직원에게 확인해 주세요.', 'Menu items and prices are for reference. For allergies or dietary restrictions, ask staff to check ingredients, broth, sauces and possible cross-contact before ordering.'],
+    request: ['알레르기·식단 제한을 직원에게 보여 주기', 'Show staff your allergies or dietary restrictions'],
+    other: ['기타 피해야 하는 재료', 'Other ingredients to avoid'],
+    menu: ['메뉴', 'Menu'],
+    search: ['메뉴 검색', 'Search dishes'],
+    category: ['메뉴 분류', 'Menu category'],
+    all: ['전체', 'All categories'],
+  };
+  const { sections, ingredients, menu } = JSON.parse(document.querySelector('#menu-data').textContent);
+  const picks = { ...ingredients, pork: ['돼지고기·돈육', 'Pork'] };
+  const $ = selector => document.querySelector(selector);
+  const t = key => words[key][lang];
+  const currency = new Intl.NumberFormat('ko-KR', { style: 'currency', currency: 'KRW' });
+  let lang = Number(new URLSearchParams(location.search).get('lang') === 'en');
+  const selected = new Set();
+
+  function node(tag, text) {
+    const el = document.createElement(tag);
+    if (text) el.textContent = text;
+    return el;
+  }
+
+  function showMenu() {
+    const query = $('#search').value.trim().toLowerCase();
+    const category = $('#category').value;
+    const visible = menu.filter(dish =>
+      (!category || dish.section === category)
+      && (!query || dish.name.some(name => name.toLowerCase().includes(query)))
+    );
+    $('#count').textContent = lang ? `${visible.length} ${visible.length === 1 ? 'dish' : 'dishes'}` : `메뉴 ${visible.length}개`;
+    $('#menu').replaceChildren(...visible.map(dish => {
+      const li = node('li');
+      const name = node('h3', dish.name[lang]);
+      const alternate = node('span', dish.name[1 - lang]);
+      alternate.lang = lang ? 'ko' : 'en';
+      li.append(name, alternate);
+      if (dish.price > 0) li.append(node('strong', currency.format(dish.price)));
+      return li;
+    }));
+  }
+
+  function showMessage() {
+    const other = $('#other').value.trim();
+    const names = [...selected].map(key => picks[key][0]);
+    if (other) names.push(other);
+    const message = $('#staff-message');
+    message.hidden = !names.length;
+    message.textContent = names.length
+      ? `제가 피해야 하는 재료는 ${names.join(', ')}입니다. 주문 전에 재료, 육수, 소스에 사용하는지와 조리 중 교차접촉 가능성을 확인해 주시겠어요?`
+      : '';
+  }
+
+  function render() {
+    document.documentElement.lang = lang ? 'en' : 'ko';
+    document.title = `${t('title')} · ADPAI`;
+    for (const el of document.querySelectorAll('[data-text]')) el.textContent = t(el.dataset.text);
+    $('#lang').textContent = lang ? 'KR' : 'EN';
+    $('#lang').setAttribute('aria-label', lang ? 'View in Korean' : '영어로 보기');
+    const category = $('#category').value;
+    $('#category').replaceChildren(...[['', words.all], ...Object.entries(sections)].map(([key, label]) => {
+      const option = node('option', label[lang]);
+      option.value = key;
+      return option;
+    }));
+    $('#category').value = category;
+    $('#picks').replaceChildren(...Object.entries(picks).map(([key, names]) => {
+      const label = node('label');
+      const input = node('input');
+      input.type = 'checkbox';
+      input.checked = selected.has(key);
+      input.addEventListener('change', () => {
+        if (input.checked) selected.add(key);
+        else selected.delete(key);
+        showMessage();
+      });
+      label.append(input, node('span', names[lang]));
+      return label;
+    }));
+    showMenu();
+    showMessage();
+  }
+
+  $('#lang').addEventListener('click', () => {
+    lang = 1 - lang;
+    render();
+  });
+  $('#search').addEventListener('input', showMenu);
+  $('#category').addEventListener('change', showMenu);
+  $('#other').addEventListener('input', showMessage);
+  render();
+})();
+</script>
+</body>
+</html>
