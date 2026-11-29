@@ -1,0 +1,64 @@
+name: Publish ADPAI website
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths-ignore:
+      - '.github/workflows/publish-pages.yml'
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: adpai-public-pages
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Check out the product website
+        uses: actions/checkout@v4
+        with:
+          path: site
+      - name: Check out the reviewed web app release
+        uses: actions/checkout@v4
+        with:
+          repository: faranaksolat/ADPAI
+          ref: e1bd304bf8033f3ea25fbd700145991dccc708bb
+          path: upstream
+          persist-credentials: false
+      - name: Assemble the public website and app
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p _site/app/data
+          git -C site archive HEAD | tar --exclude=.github --exclude=README.md -xf - -C _site
+          cp upstream/{index.html,cosmetics.html,privacy.html,device-check.html,manifest.webmanifest,sw.js} _site/app/
+          cp -R upstream/{assets,src} _site/app/
+          cp upstream/data/catalog-korea-verified.json _site/app/data/
+          # Keep the product landing links on the same domain as the app.
+          python3 - <<'PY'
+          from pathlib import Path
+          landing = Path('_site/index.html')
+          html = landing.read_text(encoding='utf-8')
+          landing.write_text(html.replace('https://faranaksolat.github.io/ADPAI/', './app/'), encoding='utf-8')
+          PY
+          for page in index.html restaurants/index.html restaurants/persian-palace/index.html app/index.html app/sw.js app/src/browser.js app/data/catalog-korea-verified.json; do
+            test -s "_site/$page"
+          done
+      - name: Configure GitHub Pages
+        uses: actions/configure-pages@v5
+      - name: Upload the website
+        uses: actions/upload-pages-artifact@v4
+        with:
+          path: _site
+      - name: Deploy to adpai.kr
+        id: deployment
+        uses: actions/deploy-pages@v4
