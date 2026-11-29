@@ -1,5 +1,9 @@
 import { partnerRestaurants, demoRestaurants } from './restaurants-data.js';
 
+const publicMenus = [
+  { city: 'seoul', name: ['페르시안궁전', 'Persian Palace'], path: './persian-palace/' },
+];
+
 const text = {
   title: ['식당 찾기', 'Find restaurants'],
   intro: ['지역과 식단을 선택하고, 식당별로 조건에 맞는 메뉴를 확인하세요.', 'Choose an area and dietary preferences, then see matching dishes at each restaurant.'],
@@ -34,6 +38,7 @@ const text = {
   demo: ['가상 예시', 'Fictional example'],
   checked: ['매장 확인일', 'Restaurant review date'],
   map: ['네이버 지도에서 보기', 'Open in Naver Map'],
+  publicMenu: ['공개 메뉴 · 식재료는 주문 전 직원에게 확인해 주세요.', 'Public menu · Check ingredients with staff before ordering.'],
 };
 
 const $ = selector => document.querySelector(selector);
@@ -107,6 +112,16 @@ function restaurantCard(record) {
   return card;
 }
 
+function publicMenuCard(restaurant) {
+  const card = element('article', '', 'card');
+  const heading = element('h3');
+  const link = element('a', restaurant.name[lang]);
+  link.href = restaurant.path + (lang ? '?lang=en' : '');
+  heading.append(link);
+  card.append(element('p', t(restaurant.city), 'muted'), heading, element('p', t('publicMenu'), 'matched'));
+  return card;
+}
+
 function dishCard(dish) {
   const card = element('article', '', 'card');
   card.append(element('h3', dish.name[lang]));
@@ -146,9 +161,12 @@ function render(id) {
     $('#empty-menu').hidden = dishes.length > 0;
     return;
   }
-  const count = matches.length;
+  const listings = sample.checked || diet.value || checkedAllergies.length ? [] : publicMenus.filter(
+    restaurant => !city.value || city.value === restaurant.city,
+  );
+  const count = matches.length + listings.length;
   $('#count').textContent = lang ? `${count} ${count === 1 ? 'restaurant' : 'restaurants'}` : `식당 ${count}곳`;
-  $('#cards').replaceChildren(...matches.map(restaurantCard));
+  $('#cards').replaceChildren(...matches.map(restaurantCard), ...listings.map(publicMenuCard));
   $('#empty').hidden = count > 0;
   $('#empty').textContent = t(sample.checked ? 'emptyDemo' : 'emptyLive');
 }
