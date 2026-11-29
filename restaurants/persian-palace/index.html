@@ -35,6 +35,8 @@
 .picks label { display: inline-flex; gap: .38rem; align-items: center; border: 1px solid #bad0c2; border-radius: .5rem; padding: .35rem .5rem; min-height: 44px; background: #fffef9; cursor: pointer; }
 .picks input { accent-color: #075254; }
 .guest .message { background: #fffef9; color: #153835; border: 1px solid #bad0c2; border-radius: .55rem; padding: .75rem; margin: .25rem 0; }
+.unverified { margin-top: .7rem; }
+.unverified summary { cursor: pointer; font-weight: 650; min-height: 44px; align-content: center; }
 @media(max-width: 560px) { .menu-list, .controls { grid-template-columns: minmax(0, 1fr); } }
 </style>
 </head>
@@ -56,7 +58,7 @@
   <p class="menu-warning" data-text="warning">메뉴와 가격은 참고용입니다. 알레르기와 식단 제한은 주문 전에 재료, 육수, 소스, 조리 중 교차접촉 가능성을 직원에게 확인해 주세요.</p>
 
   <details class="guest">
-    <summary data-text="request">알레르기·식단 제한을 직원에게 보여 주기</summary>
+    <summary data-text="request">피해야 할 재료 선택</summary>
     <div class="guest-form">
       <div id="picks" class="picks"></div>
       <label class="other"><span data-text="other">기타 피해야 하는 재료</span><input id="other" type="text" maxlength="80" autocomplete="off"></label>
@@ -72,6 +74,10 @@
     </div>
     <output id="count" class="muted" aria-live="polite"></output>
     <ul class="menu-list" id="menu"></ul>
+    <details class="unverified" id="unverified" hidden>
+      <summary id="unverified-label"></summary>
+      <ul class="menu-list" id="unverified-menu"></ul>
+    </details>
     <noscript><p>전체 메뉴는 위의 원본 메뉴에서 확인해 주세요. Use the original menu link to browse all dishes.</p></noscript>
   </section>
 </main>
@@ -84,7 +90,7 @@
     map: ['네이버 지도에서 보기', 'Open in Naver Map'],
     source: ['식당 원본 메뉴', 'Original restaurant menu'],
     warning: ['메뉴와 가격은 참고용입니다. 알레르기와 식단 제한은 주문 전에 재료, 육수, 소스, 조리 중 교차접촉 가능성을 직원에게 확인해 주세요.', 'Menu items and prices are for reference. For allergies or dietary restrictions, ask staff to check ingredients, broth, sauces and possible cross-contact before ordering.'],
-    request: ['알레르기·식단 제한을 직원에게 보여 주기', 'Show staff your allergies or dietary restrictions'],
+    request: ['피해야 할 재료 선택', 'Choose ingredients to avoid'],
     other: ['기타 피해야 하는 재료', 'Other ingredients to avoid'],
     menu: ['메뉴', 'Menu'],
     search: ['메뉴 검색', 'Search dishes'],
@@ -98,6 +104,15 @@
   const currency = new Intl.NumberFormat('ko-KR', { style: 'currency', currency: 'KRW' });
   let lang = Number(new URLSearchParams(location.search).get('lang') === 'en');
   const selected = new Set();
+  // Positive clues from dish names and published serving options. Missing clues are unknown.
+  const menuClues = {
+    wheat: /\b(?:naa?n|cutlet)\b|^Love Set for 2$|^Curry(?: & Kebab)? Set for 4$/i,
+    milk: /\b(?:butter|paneer|cheese|lassi|mast|dogh|milk tea|latte|cappuccino|ice cream)\b/i,
+    sesame: /\bkonjed\b/i,
+    walnut: /\bwalnut\b/i,
+    lentil: /\bdal\b/i,
+    chickpea: /\bhummus\b/i,
+  };
 
   function node(tag, text) {
     const el = document.createElement(tag);
@@ -105,15 +120,8 @@
     return el;
   }
 
-  function showMenu() {
-    const query = $('#search').value.trim().toLowerCase();
-    const category = $('#category').value;
-    const visible = menu.filter(dish =>
-      (!category || dish.section === category)
-      && (!query || dish.name.some(name => name.toLowerCase().includes(query)))
-    );
-    $('#count').textContent = lang ? `${visible.length} ${visible.length === 1 ? 'dish' : 'dishes'}` : `메뉴 ${visible.length}개`;
-    $('#menu').replaceChildren(...visible.map(dish => {
+  function renderDishes(list, dishes) {
+    list.replaceChildren(...dishes.map(dish => {
       const li = node('li');
       const name = node('h3', dish.name[lang]);
       const alternate = node('span', dish.name[1 - lang]);
@@ -122,6 +130,48 @@
       if (dish.price > 0) li.append(node('strong', currency.format(dish.price)));
       return li;
     }));
+  }
+
+  function showMenu() {
+    const query = $('#search').value.trim().toLowerCase();
+    const category = $('#category').value;
+    const matches = menu.filter(dish =>
+      (!category || dish.section === category)
+      && (!query || dish.name.some(name => name.toLowerCase().includes(query)))
+    );
+    const filtering = selected.size > 0 || Boolean($('#other').value.trim());
+    const unverified = $('#unverified');
+    if (!filtering) {
+      $('#count').textContent = lang ? `${matches.length} ${matches.length === 1 ? 'dish' : 'dishes'}` : `메뉴 ${matches.length}개`;
+      unverified.hidden = true;
+      renderDishes($('#menu'), matches);
+      return;
+    }
+
+    const restrictions = [...selected];
+    const toCheck = matches.filter(dish => !restrictions.some(key =>
+      menuClues[key]?.test(dish.name[1])
+      || (key === 'wheat' && (dish.section === 'lunch' || dish.section === 'kebab'))
+    ));
+    const hiddenCount = matches.length - toCheck.length;
+    const hiddenNote = hiddenCount ? (lang
+      ? ` ${hiddenCount} possible ${hiddenCount === 1 ? 'match was' : 'matches were'} hidden based on the menu.`
+      : ` 메뉴에서 해당 재료가 의심되는 ${hiddenCount}개를 숨겼습니다.`) : '';
+    $('#count').textContent = (lang
+      ? 'No dishes have been verified for these restrictions. Ask staff before ordering.'
+      : '선택한 제한 사항이 확인된 메뉴가 없습니다. 주문 전 직원에게 확인해 주세요.') + hiddenNote;
+    $('#unverified-label').textContent = lang
+      ? `View dishes to check with staff (${toCheck.length})`
+      : `직원 확인이 필요한 메뉴 보기 (${toCheck.length}개)`;
+    renderDishes($('#menu'), []);
+    renderDishes($('#unverified-menu'), toCheck);
+    unverified.hidden = !toCheck.length;
+  }
+
+  function showRestrictionResults() {
+    $('#unverified').open = false;
+    showMessage();
+    showMenu();
   }
 
   function showMessage() {
@@ -156,7 +206,7 @@
       input.addEventListener('change', () => {
         if (input.checked) selected.add(key);
         else selected.delete(key);
-        showMessage();
+        showRestrictionResults();
       });
       label.append(input, node('span', names[lang]));
       return label;
@@ -171,7 +221,7 @@
   });
   $('#search').addEventListener('input', showMenu);
   $('#category').addEventListener('change', showMenu);
-  $('#other').addEventListener('input', showMessage);
+  $('#other').addEventListener('input', showRestrictionResults);
   render();
 })();
 </script>
