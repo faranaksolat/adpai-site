@@ -209,3 +209,43 @@ h3 { font-size: 1.17rem; letter-spacing: -.03em; }
   .people { grid-template-columns: 1fr; }
   .contact-form { height: 76rem; }
 }
+
+.survey-dialog {
+  width: min(25rem, calc(100% - 2rem));
+  max-height: calc(100% - 2rem);
+  padding: 1rem clamp(1rem, 5vw, 2rem) 1.5rem;
+  border: 1px solid var(--rule);
+  border-radius: .9rem;
+  background: var(--cream);
+  color: var(--ink);
+  text-align: center;
+}
+.survey-dialog::backdrop { background: #062a2dc2; }
+.survey-dialog form { display: flex; justify-content: flex-end; }
+.survey-close {
+  min-height: 44px;
+  padding: .4rem .85rem;
+  border: 1px solid var(--rule);
+  border-radius: .45rem;
+  background: transparent;
+  color: var(--teal);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+.survey-dialog h2 { margin-top: .55rem; font-size: clamp(1.45rem, 5vw, 2rem); }
+.survey-dialog p { margin-top: .55rem; }
+.survey-dialog img { margin: .55rem auto; }
+.survey-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: .45rem 1.15rem;
+  border-radius: .45rem;
+  background: var(--teal);
+  color: var(--cream);
+  font-weight: 750;
+  text-decoration: none;
+}
+.survey-link:hover { text-decoration: underline; }
+.survey-dialog .survey-note { color: var(--muted); font-size: .85rem; }

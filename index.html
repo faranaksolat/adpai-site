@@ -11,6 +11,7 @@
     <title>ADPAI | 먹기 전, 내 기준으로 확인</title>
     <link rel="icon" href="adpai-icon.png" type="image/png">
     <link rel="stylesheet" href="style.css">
+    <script src="survey-dialog.js" defer></script>
   </head>
   <body>
     <header class="topbar">
@@ -83,8 +84,20 @@
         <a href="contact.html">문의하기</a>
         <a href="https://faranaksolat.github.io/ADPAI/privacy.html">웹앱 개인정보 처리방침</a>
         <a href="https://faranaksolat.github.io/ADPAI/">웹앱 열기 <span aria-hidden="true">↗</span></a>
+        <a href="https://forms.gle/tQQWWTVT2yrHp7ip7">소비자 설문</a>
         <address class="footer-address">서울특별시 강남구 테헤란로79길 6, JS타워 3층 브이1055</address>
       </div>
     </footer>
+
+    <dialog class="survey-dialog" aria-labelledby="survey-title" aria-describedby="survey-description">
+      <form method="dialog">
+        <button class="survey-close" type="submit" autofocus>닫기</button>
+      </form>
+      <h2 id="survey-title">ADPAI 소비자 설문</h2>
+      <p id="survey-description">앱을 써 보셨나요? 약 5분이면 의견을 남길 수 있어요.</p>
+      <img src="ADPAI_Form_QR.png" alt="ADPAI 소비자 설문 QR 코드" width="176" height="176">
+      <a class="survey-link" href="https://forms.gle/tQQWWTVT2yrHp7ip7">설문 참여하기</a>
+      <p class="survey-note">응답하려면 Google 로그인이 필요합니다.</p>
+    </dialog>
   </body>
 </html>
