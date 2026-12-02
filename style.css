@@ -202,6 +202,18 @@ h3 { font-size: 1.17rem; letter-spacing: -.03em; }
 .topbar nav a[aria-current="page"] { color: var(--lime); text-decoration: underline; }
 .people { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; margin-top: 2rem; }
 .person { padding: clamp(1.2rem, 3vw, 2rem); border: 1px solid var(--rule); border-radius: .8rem; background: #fffffb; }
+.person-header {
+  display: flex;
+  align-items: center;
+  gap: clamp(.8rem, 3vw, 1.4rem);
+  margin-bottom: 1.1rem;
+}
+.person-photo {
+  flex: 0 0 auto;
+  width: clamp(5rem, 17vw, 7rem);
+  height: auto;
+  border-radius: .65rem;
+}
 .person h2 { font-size: clamp(1.35rem, 3vw, 1.9rem); margin-block: .4rem .8rem; }
 .person h2 span { display: block; margin-top: .3rem; font-size: .9rem; letter-spacing: 0; color: var(--muted); }
 .person p + p { margin-top: .45rem; }
