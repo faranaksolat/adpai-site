@@ -14,7 +14,7 @@
 <div id=controls><label><span data-i=6></span><input id=size type=range min=5 max=100 value=35></label>
 <label><input type=checkbox id=cut> <span data-i=7></span></label></div>
 <div class=row id=actions><button id=before data-i=8></button><button id=save data-i=9></button><button id=ai class=primary data-i=10></button><button id=reset data-i=11></button></div></div>
-<p role=status id=msg></p><footer><strong data-i=12></strong><p data-i=13></p><span id=status></span><address dir=ltr style="font-style:normal">서울특별시 강남구 테헤란로79길 6, JS타워 3층 브이1055</address></footer>
+<p role=status id=msg></p><footer><strong data-i=12></strong><p data-i=13></p><span id=status></span><address dir=ltr style="font-style:normal">서울특별시 강남구 테헤란로79길 6, JS타워 3층 브이1055</address><p><a style="color:inherit" id="policy" href="privacy.html">개인정보 처리방침 · Privacy Policy</a></p></footer>
 <script>
 const $=s=>document.getElementById(s),c=$('view'),ctx=c.getContext('2d'),files=[...document.querySelectorAll('input[type=file]')]
 const strings={
@@ -48,7 +48,7 @@ $('apply').onclick=()=>{
 }
 let clipped=null,points=[],pics=[],mask,output,x=.5,y=.6,original=false,enabled=false,pending=false,rev=0
 const t=i=>strings[$('lang').value][i]
-function translate(){let l=$('lang').value;document.documentElement.lang=l;document.querySelectorAll('[data-i]').forEach(e=>e.textContent=t(+e.dataset.i));$('status').textContent=t(enabled?20:14);draw()}
+function translate(){let l=$('lang').value;document.documentElement.lang=l;$('policy').textContent=l==='ko'?'개인정보 처리방침':'Privacy Policy';$('policy').href=l==='ko'?'privacy.html':'privacy.html#en';document.querySelectorAll('[data-i]').forEach(e=>e.textContent=t(+e.dataset.i));$('status').textContent=t(enabled?20:14);draw()}
 $('lang').value=strings[navigator.language.slice(0,2)]?navigator.language.slice(0,2):'en';$('lang').onchange=translate
 function draw(){
  $('trim').hidden=original||!!output
